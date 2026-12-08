@@ -10,7 +10,7 @@
 
 Resilient helpers for parsing, validating, and inspecting URLs and hostnames: scheme/protocol handling, IANA top-level-domain validation, local-network detection, and SSRF-safe public-IP classification.
 
-Most functions are forgiving by design — they take a raw string, do their best, and return an empty string or `false` rather than an error when the input is malformed. The `Validate*` functions are the exception: they return a `derp` error describing exactly what was wrong.
+Most functions are forgiving by design — they take a raw string, do their best, and return an empty string or `false` rather than an error when the input is malformed. The `Validate*` functions are the exception: they return a `derp` error describing exactly what was wrong. An error that quotes a URL replaces its query values and password with `REDACTED`, so a key or token in the URL stays out of logs.
 
 ## Map for the Impatient
 
@@ -28,6 +28,7 @@ Most functions are forgiving by design — they take a raw string, do their best
 ## See Also
 
 - [benpate/derp](../derp/README.md) — the error type returned by the `Validate*` functions.
+- [benpate/redact](../redact/README.md) — how a URL is redacted before an error quotes it.
 
 ## Pull Requests Welcome
 

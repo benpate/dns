@@ -1,9 +1,11 @@
 package uri
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/benpate/derp"
+	"github.com/benpate/redact"
 	"github.com/stretchr/testify/require"
 )
 
@@ -90,6 +92,41 @@ func TestValidateURL_RejectionsAreValidationErrors(t *testing.T) {
 		err := ValidateURL(input)
 		require.True(t, derp.IsValidationError(err), "ValidateURL(%q) = %v (code %d)", input, err, derp.ErrorCode(err))
 	}
+}
+
+// TestParseURL_ErrorsOmitCredentials verifies that a rejection reports the URL with its query
+// values and password redacted, in the error's text and in the JSON that a reporter stores.
+func TestParseURL_ErrorsOmitCredentials(t *testing.T) {
+
+	// check rejects input, and expects want in the error's JSON and "SECRET" nowhere
+	check := func(name string, input string, want string) {
+		t.Helper()
+		t.Run(name, func(t *testing.T) {
+			parsed, err := ParseURL(input)
+			require.Nil(t, parsed)
+			require.Error(t, err)
+
+			encoded, marshalErr := json.Marshal(err)
+			require.NoError(t, marshalErr)
+
+			require.NotContains(t, err.Error(), "SECRET")
+			require.NotContains(t, string(encoded), "SECRET")
+			require.Contains(t, string(encoded), want)
+		})
+	}
+
+	// url.Parse fails, so its *url.Error names no part of the URL
+	check("unparseable, token in query", "https://example.com/%zz?token=SECRET", `"URL":"`+redact.Placeholder+`"`)
+	check("unparseable, password", "https://user:SECRET@example.com/%zz", `"URL":"`+redact.Placeholder+`"`)
+
+	// The scheme is wrong, so the redacted URL is reported
+	check("bad scheme, token in query", "ftp://example.com/file?token=SECRET", "ftp://example.com/file?token="+redact.Placeholder)
+	check("bad scheme, password", "ftp://user:SECRET@example.com/", "ftp://user:"+redact.Placeholder+"@example.com/")
+	check("BearCap", "bear:?u=https://example.com/inbox&t=SECRET", "bear:?t="+redact.Placeholder)
+	check("no scheme", "example.com/path?token=SECRET", "example.com/path?token="+redact.Placeholder)
+
+	// The host is wrong, so only the hostname's own error is reported
+	check("bad host, token in query", "https://example.invalidtld/?token=SECRET", "Invalid top-level domain")
 }
 
 // FuzzParseURL verifies that ParseURL never panics and that a nil error always
