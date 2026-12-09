@@ -62,3 +62,11 @@ func TestIsSameOrigin_DefaultPort(t *testing.T) {
 	// NotSameOrigin stays the exact inverse
 	require.False(t, NotSameOrigin("https://example.com:443/a", "https://example.com/b"))
 }
+
+// TestIsSameOrigin_PortWithoutHost verifies that two URLs with a port and no host
+// never share an origin, because neither one names a host.
+func TestIsSameOrigin_PortWithoutHost(t *testing.T) {
+	require.False(t, IsSameOrigin("https://:443/a", "https://:443/b"))
+	require.False(t, IsSameOrigin("https://:8080/a", "https://:8080/b"))
+	require.True(t, NotSameOrigin("http://:80/a", "http://:80/b"))
+}

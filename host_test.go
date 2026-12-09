@@ -104,6 +104,13 @@ func TestHost_EdgeCases(t *testing.T) {
 	do("http:///path", "")
 	do("https://", "")
 
+	// A port with no host yields an empty result, whether or not it is the default port
+	do("https://:443", "")
+	do("http://:80", "")
+	do("https://:8080/path", "")
+	do("https://user@:443/path", "")
+	do("https://[]:443", "")
+
 	// A value with no scheme is not a host
 	do("server.com/path", "")
 	do("not-a-host", "")
@@ -123,6 +130,8 @@ func FuzzHost(f *testing.F) {
 	f.Add("http://[::1]:8080/path")
 	f.Add("ftp://server.com")
 	f.Add("not-a-host")
+	f.Add("HTTPS://:443")
+	f.Add("https://:8080/path")
 	f.Add("")
 
 	f.Fuzz(func(t *testing.T, input string) {

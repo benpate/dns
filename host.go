@@ -23,9 +23,9 @@ func Host(value string) string {
 		return ""
 	}
 
-	// RULE: A URL with no host (e.g. "http:///path") is not a host.
-	// parsed.Host includes the port and a bracketed IPv6 literal, but not userinfo.
-	if parsed.Host == "" {
+	// RULE: A URL with no host (e.g. "http:///path" or "https://:443") is not a host.
+	// Hostname drops the port, which parsed.Host keeps, so a port alone does not pass.
+	if parsed.Hostname() == "" {
 		return ""
 	}
 

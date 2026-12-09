@@ -90,7 +90,7 @@ func TestValidateURL_RejectionsAreValidationErrors(t *testing.T) {
 		"http://xn--zz.com",
 	} {
 		err := ValidateURL(input)
-		require.True(t, derp.IsValidationError(err), "ValidateURL(%q) = %v (code %d)", input, err, derp.ErrorCode(err))
+		require.True(t, derp.IsValidation(err), "ValidateURL(%q) = %v (code %d)", input, err, derp.ErrorCode(err))
 	}
 }
 
