@@ -77,7 +77,7 @@ func refreshTLDsFrom(listURL string) {
 
 	// The URL is a parameter, not a constant, so that tests can drive every failure
 	// path below against a local server.
-	const location = "uri.RefreshTLDs"
+	const location = "uri.refreshTLDsFrom"
 
 	// Bound the whole exchange; a hung IANA must not pin this goroutine open.
 	client := http.Client{Timeout: 30 * time.Second}
